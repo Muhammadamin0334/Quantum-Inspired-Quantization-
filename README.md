@@ -8,7 +8,7 @@ QIQ is designed to reduce the numerical storage requirements of neural network w
 
 The framework combines compact weight representation with auxiliary correction parameters to recover information lost during low-bit quantization.
 
-Its intended application includes the quantization of large language models, where reducing the storage requirements of model weights is important for efficient deployment and experimentation.
+Its intended application includes the quantization of Large Language Models, where reducing the storage requirements of model weights is important for efficient deployment and experimentation.
 
 ---
 
@@ -104,7 +104,7 @@ A practical integration workflow is:
 5. Store the resulting quantized representation and auxiliary parameters.
 6. Reconstruct the weight matrix when required.
 7. Convert the reconstructed matrix back into the format expected by the model layer.
-8. Evaluate the resulting model to measure its performance and accuracy.
+8. Evaluate the resulting model to measure its performance.
 
 ### Example: Quantizing an LLM Weight Matrix
 
@@ -116,7 +116,6 @@ import numpy as np
 from qiq import qiq_quantize, qiq_dequantize
 
 # Example weight matrix
-# Replace this with an extracted LLM layer weight matrix.
 rng = np.random.default_rng(42)
 
 weights = rng.normal(
@@ -164,7 +163,6 @@ import torch
 from qiq import qiq_quantize, qiq_dequantize
 
 # Assume model is an already loaded PyTorch LLM.
-# Select an existing linear layer.
 layer = model.model.layers[0].self_attn.q_proj
 
 # Extract its weight matrix
@@ -212,9 +210,9 @@ This example demonstrates how QIQ can be applied to an individual PyTorch linear
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Quantum-Inspired-Quantization-QIQ.git
+git clone https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-
 
-cd Quantum-Inspired-Quantization-QIQ
+cd Quantum-Inspired-Quantization-
 ```
 
 Install dependencies:
@@ -299,7 +297,7 @@ The total storage requirement therefore includes both the packed values and the 
 ## Repository Structure
 
 ```text
-Quantum-Inspired-Quantization-QIQ/
+Quantum-Inspired-Quantization-/
 │
 ├── qiq/
 │   ├── __init__.py
@@ -395,4 +393,4 @@ See the `LICENSE` file for details.
 
 A framework focused on compact neural network weight representation, structured reconstruction, and LLM quantization.
 
-GitHub: https://github.com/YOUR_USERNAME/Quantum-Inspired-Quantization-QIQ
+**GitHub Repository:** https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-

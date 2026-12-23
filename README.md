@@ -1,181 +1,82 @@
-# QIQ — Quantum-Inspired Quantization
+# Quantum-Inspired-Quantization-QIQ
 
-**A quantization framework for low-bit weight representation and structured residual reconstruction.**
+**QIQ — Quantum-Inspired Quantization Framework**
 
-QIQ (Quantum-Inspired Quantization) is a framework designed to combine compact signed INT4 weight representation with trigonometric residual reconstruction.
+A modular framework for low-bit neural network weight representation, compact storage, and structured reconstruction.
 
-It aims to preserve information lost during low-bit quantization by representing the quantization residual through a deterministic, fixed trigonometric feature basis.
-
-The framework combines row-wise symmetric INT4 quantization, efficient byte-level packing, and FP16 residual representation in a unified architecture.
+**Version:** 0.1.0
 
 ---
 
-## 1. Overview
+## Overview
 
-Conventional low-bit quantization reduces the numerical precision of neural network weights to decrease storage requirements. However, quantization introduces reconstruction errors because floating-point values cannot always be represented accurately using a limited number of bits.
+QIQ is a software framework designed to explore and implement efficient neural network weight representation through low-bit quantization and structured reconstruction.
 
-QIQ addresses this through two main stages:
+Traditional low-bit quantization reduces the numerical precision of neural network weights to decrease storage requirements. However, quantization can introduce information loss that affects the accuracy of the reconstructed weights.
 
-1. **INT4 Weight Quantization:** Converts a floating-point weight matrix into a compact signed INT4 representation using row-wise scaling and two-value-per-byte packing.
-2. **Residual Reconstruction:** Represents the remaining quantization error using a fixed trigonometric feature basis and a coefficient matrix.
+QIQ addresses this challenge by combining compact INT4 representation with an additional reconstruction mechanism designed to compensate for quantization error.
 
-The final reconstructed weight matrix combines the INT4 representation with the approximated residual.
+The framework provides a modular architecture that can be extended toward neural network optimization, model compression, and efficient AI deployment.
 
-### Key Components
+## Key Features
 
-- **Row-wise Symmetric INT4:** Independent scaling for each row of the weight matrix.
-- **INT4 Byte Packing:** Stores two signed 4-bit values in each byte.
-- **Fixed Trigonometric Basis:** Uses deterministic cosine features to represent residual information.
-- **Residual Coefficients:** Represents the residual through a coefficient matrix.
-- **FP16 Representation:** Stores scales, residual coefficients and basis values in half precision.
-- **Optional QIA Projection:** Provides an additive feature-based adapter layer for neural network projections.
+- **INT4 Weight Quantization:** Supports row-wise symmetric signed 4-bit weight representation.
+- **Compact Storage:** Packs two 4-bit values into a single byte.
+- **Structured Reconstruction:** Provides an additional mechanism for recovering information lost during quantization.
+- **FP16 Auxiliary Parameters:** Supports half-precision storage of reconstruction parameters.
+- **Configurable Architecture:** Allows users to adjust reconstruction configuration.
+- **Deterministic Execution:** Supports reproducible initialization through configurable seeds.
+- **Modular Design:** Separates quantization, storage, reconstruction, and adapter functionality.
+- **Adapter Extension:** Includes an optional additive adapter component.
+- **Python Integration:** Provides a straightforward Python interface.
 
----
+## Framework Architecture
 
-## 2. Architecture
+QIQ is organized around a modular weight representation pipeline.
 
-QIQ uses two main stages to represent and reconstruct a weight matrix.
+<escape>```text
+       Input Weight Matrix
+                |
+                v
+       INT4 Quantization
+                |
+                v
+        Compact Packing
+                |
+                v
+      Structured Residual
+         Reconstruction
+                |
+                v
+       Reconstructed Weights
+                |
+                v
+        Model Integration
+```</escape>
 
-### Stage 1: Row-wise INT4 Quantization
+### Core Components
 
-Let the original weight matrix be W, with dimensions m × n.
+**1. Weight Quantization**
 
-For each row i, calculate its quantization scale:
+Converts input weight matrices into signed INT4 representations using row-wise scaling.
 
-**Scale calculation:**
+**2. Compact Representation**
 
-```text
-s(i) = max(abs(W(i,j))) / 7
-```
+Packs quantized values into bytes to provide an efficient numerical storage format.
 
-For an all-zero row, the implementation uses a scale of 1 to avoid division by zero.
+**3. Structured Reconstruction**
 
-The quantized weights are calculated as:
+Uses a compact set of auxiliary parameters to estimate and compensate for information lost during quantization.
 
-**Quantization:**
+**4. Weight Reconstruction**
 
-```text
-Q(i,j) = clip(round(W(i,j) / s(i)), -7, 7)
-```
+Combines the quantized representation with the estimated correction to produce reconstructed weight matrices.
 
-Here:
+**5. Adapter Extension**
 
-- W(i,j) is the original weight.
-- s(i) is the scaling factor for row i.
-- Q(i,j) is the resulting signed INT4 value.
-- clip() restricts the quantized value to the range -7 to +7.
-- round() rounds the scaled value to the nearest integer.
+Provides an optional adapter component that applies an additive correction to an existing neural network layer.
 
-The initial reconstructed weight matrix is:
-
-**Initial reconstruction:**
-
-```text
-W_tilde(i,j) = s(i) * Q(i,j)
-```
-
-The resulting signed INT4 values are packed into bytes, with two 4-bit values stored in each byte.
-
-The implementation uses the signed range [-7, 7], leaving the representable INT4 value -8 unused.
-
-### Stage 2: Trigonometric Residual Reconstruction
-
-After INT4 quantization, the difference between the original weights and their initial reconstruction is calculated.
-
-**Quantization residual:**
-
-```text
-E = W - W_tilde
-```
-
-Here, E represents the information lost during the initial quantization.
-
-QIQ uses a deterministic fixed trigonometric feature basis to approximate this residual.
-
-Let B represent the fixed trigonometric basis matrix.
-
-**Trigonometric basis:**
-
-```text
-B(k,j) = cos(omega(k) * j + phi(k))
-```
-
-The frequencies omega and phases phi are generated deterministically using a specified random seed. Each basis row is normalized.
-
-The residual coefficient matrix is calculated using regularized least squares:
-
-**Residual coefficients:**
-
-```text
-C = E * B.T * inverse(B * B.T + lambda * I)
-```
-
-Where:
-
-- C is the residual coefficient matrix.
-- B.T is the transpose of the basis matrix.
-- lambda is a regularization parameter.
-- I is the identity matrix.
-
-The residual approximation is:
-
-**Residual reconstruction:**
-
-```text
-E_hat = C * B
-```
-
-The final reconstructed weight matrix is:
-
-**Final reconstruction:**
-
-```text
-W_hat = W_tilde + E_hat
-```
-
-Or equivalently:
-
-```text
-W_hat = W_tilde + C * B
-```
-
-This combines the INT4 reconstruction with the trigonometric approximation of the quantization residual.
-
-### Mathematical Notation
-
-| Symbol | Description |
-|---|---|
-| W | Original floating-point weight matrix |
-| W_tilde | Initial INT4 reconstructed weight matrix |
-| Q | Quantized signed INT4 values |
-| s(i) | Quantization scale for row i |
-| E | Quantization residual |
-| B | Fixed trigonometric feature basis |
-| C | Residual coefficient matrix |
-| E_hat | Approximated quantization residual |
-| W_hat | Final reconstructed weight matrix |
-| r | Trigonometric basis rank |
-| lambda | Regularization parameter |
-
-### Data Representation
-
-The current implementation stores:
-
-| Component | Representation |
-|---|---|
-| Quantized weights | Packed signed INT4 |
-| Row-wise scales | FP16 |
-| Residual coefficients | FP16 |
-| Trigonometric basis | FP16 |
-| Shape and configuration metadata | Python metadata |
-
-The implementation pads rows with an additional column when necessary to support byte-level INT4 packing. The original matrix dimensions are retained and restored during reconstruction.
-
-**Important:** Total representation size includes the scales, coefficient matrix and basis, not just the packed INT4 values. These additional components must be included when evaluating storage efficiency.
-
----
-
-## 3. Installation
+## Installation
 
 Clone the repository:
 
@@ -184,7 +85,7 @@ git clone https://github.com/YOUR_USERNAME/Quantum-Inspired-Quantization-QIQ.git
 cd Quantum-Inspired-Quantization-QIQ
 ```
 
-Install dependencies:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -192,143 +93,129 @@ pip install -r requirements.txt
 
 ### Requirements
 
-- Python
+- Python 3.9+
 - NumPy
 - PyTorch
-- Pytest
+- pytest
 
-The core matrix quantization and reconstruction implementation uses NumPy. PyTorch is used for the optional QIA projection module.
+## Quick Start
 
----
-
-## 4. Quick Start
-
-The following example demonstrates QIQ quantization and reconstruction of a floating-point weight matrix.
+QIQ provides a simple interface for quantizing and reconstructing weight matrices.
 
 ```python
 import numpy as np
 
 from qiq import qiq_quantize, qiq_dequantize
 
-# Create a sample floating-point weight matrix
+# Create an example weight matrix
 rng = np.random.default_rng(42)
 
-W = rng.normal(
+weights = rng.normal(
+    0,
+    0.02,
     size=(128, 256)
 ).astype(np.float32)
 
 # Apply QIQ quantization
 state = qiq_quantize(
-    W,
+    weights,
     rank=8,
     seed=42
 )
 
-# Reconstruct the weight matrix
-W_hat = qiq_dequantize(state)
+# Reconstruct the weights
+reconstructed_weights = qiq_dequantize(state)
 
-# Calculate reconstruction error
-mse = np.mean((W - W_hat) ** 2)
-
-relative_error = (
-    np.linalg.norm(W - W_hat) /
-    (np.linalg.norm(W) + 1e-12)
+# Evaluate reconstruction quality
+mse = np.mean(
+    (weights - reconstructed_weights) ** 2
 )
 
-print("Original shape:", W.shape)
-print("Reconstructed shape:", W_hat.shape)
+relative_error = (
+    np.linalg.norm(weights - reconstructed_weights)
+    / (np.linalg.norm(weights) + 1e-12)
+)
+
+print("Original shape:", weights.shape)
+print("Reconstructed shape:", reconstructed_weights.shape)
 print("Reconstruction MSE:", mse)
 print("Relative error:", relative_error)
 ```
 
-### Available Functions
+## Configuration
 
-| Function | Description |
-|---|---|
-| `qiq_quantize()` | Quantizes a 2D weight matrix and creates its residual representation. |
-| `qiq_dequantize()` | Reconstructs the weight matrix from its QIQ representation. |
-| `pack_int4()` | Packs signed INT4 values into bytes. |
-| `unpack_int4()` | Unpacks signed INT4 values from bytes. |
-| `make_fixed_trigonometric_basis()` | Generates the deterministic cosine feature basis. |
-
----
-
-## 5. Optional QIA Projection Module
-
-QIQ also includes an optional QIA projection module for neural network architectures.
-
-The module adds a feature-based correction to an existing linear projection.
-
-Its operation is:
-
-```text
-z = x * P + phi
-```
-
-The trigonometric features are:
-
-```text
-Phi(x) = [sin(z), cos(z)]
-```
-
-The output is:
-
-```text
-y = f_base(x) + Phi(x) * A
-```
-
-Where:
-
-- x is the input.
-- P is a fixed random projection matrix.
-- phi is a fixed random phase.
-- A is a trainable linear readout matrix.
-- f_base is the original projection layer.
-
-The implementation initializes the readout weights to zero, allowing the additive correction to begin at zero.
-
-### Example
+QIQ provides configurable quantization parameters.
 
 ```python
-import torch
-import torch.nn as nn
-
-from qiq.qia_adapter import QIAProjection
-
-base_layer = nn.Linear(128, 256)
-
-qiq_layer = QIAProjection(
-    base_layer,
-    feature_dim=8,
+state = qiq_quantize(
+    weights,
+    rank=8,
     seed=42
 )
-
-x = torch.randn(4, 128)
-
-output = qiq_layer(x)
-
-print("Output shape:", output.shape)
 ```
 
-The QIA projection module is optional and is separate from the core matrix quantization and reconstruction pipeline.
+| Parameter | Description |
+|---|---|
+| `weight` | Input two-dimensional weight matrix. |
+| `rank` | Controls the size of the reconstruction representation. |
+| `seed` | Controls deterministic initialization. |
 
----
+The default configuration uses a rank of `8` and seed `42`.
 
-## 6. Repository Structure
+Users can adjust these parameters according to their application and evaluation requirements.
 
-```text
+## Storage Management
+
+QIQ maintains separate components for its compact weight representation and reconstruction parameters.
+
+The main components are:
+
+- Packed INT4 values.
+- Row-wise scaling parameters.
+- Reconstruction coefficients.
+- Reconstruction basis.
+
+The total numerical array storage can be inspected directly:
+
+```python
+payload_bytes = (
+    state.packed_int4.nbytes
+    + state.scales.nbytes
+    + state.coefficients.nbytes
+    + state.basis.nbytes
+)
+
+print("INT4 storage:", state.packed_int4.nbytes)
+print("Scale storage:", state.scales.nbytes)
+print("Coefficient storage:", state.coefficients.nbytes)
+print("Basis storage:", state.basis.nbytes)
+
+print("Total array storage:", payload_bytes)
+```
+
+This measurement excludes Python object overhead and additional serialization metadata.
+
+For accurate storage comparisons, all auxiliary parameters must be included.
+
+## Framework Modules
+
+| Module | Responsibility |
+|---|---|
+| `qiq.quantizer` | Weight quantization and reconstruction. |
+| `qiq.packing` | INT4 packing and unpacking. |
+| `qiq.qia_adapter` | Optional additive adapter functionality. |
+| `examples` | Usage examples. |
+| `tests` | Framework validation tests. |
+
+## Repository Structure
+
+<escape>```text
 Quantum-Inspired-Quantization-QIQ/
-│
-├── README.md
-├── LICENSE
-├── requirements.txt
-├── CITATION.cff
-├── .gitignore
 │
 ├── qiq/
 │   ├── __init__.py
-│   ├── quantizer.py
 │   ├── packing.py
+│   ├── quantizer.py
 │   └── qia_adapter.py
 │
 ├── examples/
@@ -337,107 +224,106 @@ Quantum-Inspired-Quantization-QIQ/
 ├── tests/
 │   └── test_qiq.py
 │
-└── docs/
-    └── architecture.md
+├── docs/
+│   └── architecture.md
+│
+├── requirements.txt
+├── CITATION.cff
+├── LICENSE
+└── README.md
+```</escape>
+
+## Running QIQ
+
+From the repository root, run the example:
+
+```bash
+PYTHONPATH=. python examples/basic_quantization.py
 ```
 
----
+Run the framework tests:
 
-## 7. Evaluation Metrics
+```bash
+PYTHONPATH=. pytest -q
+```
 
-QIQ representations can be evaluated at both the weight-reconstruction level and the model level.
+## Integration Potential
 
-Recommended metrics include:
+QIQ is designed with modularity and extensibility in mind.
 
-| Category | Evaluation Metric |
+Potential integration directions include:
+
+- Neural network weight compression.
+- Transformer model optimization.
+- Large language model weight representation.
+- AI model storage optimization.
+- Edge AI deployment.
+- Resource-constrained inference environments.
+- Custom neural network quantization pipelines.
+
+The current implementation operates on supplied two-dimensional NumPy matrices. Full-model conversion, automatic layer selection, and direct integration with Hugging Face or NF4 checkpoints are not currently provided.
+
+## Performance Evaluation
+
+QIQ can be evaluated using several complementary metrics.
+
+| Metric | Purpose |
 |---|---|
-| Reconstruction | Mean Squared Error (MSE) |
-| Reconstruction | Mean Absolute Error (MAE) |
-| Reconstruction | Relative Frobenius Error |
-| Storage | Total representation size in bytes |
-| Performance | Quantization latency |
-| Performance | Reconstruction latency |
-| Memory | Peak memory consumption |
-| Model Evaluation | Task accuracy and other task-specific metrics |
+| MSE | Measures weight reconstruction error. |
+| MAE | Measures average absolute reconstruction error. |
+| Relative Frobenius Error | Measures error relative to original weights. |
+| Storage Size | Measures total representation size. |
+| Quantization Latency | Measures quantization execution time. |
+| Reconstruction Latency | Measures reconstruction execution time. |
+| Peak Memory | Measures memory requirements. |
+| Model Accuracy | Measures downstream task performance after integration. |
 
-For a fair storage comparison, include all QIQ components:
+Performance comparisons should include complete storage overhead and use consistent hardware, models, datasets, and evaluation conditions.
 
-- Packed INT4 values.
-- FP16 row-wise scales.
-- FP16 residual coefficients.
-- FP16 trigonometric basis.
-- Relevant metadata and serialization overhead.
+## Design Principles
 
-The packed INT4 payload alone does not represent the complete QIQ storage requirement.
+QIQ follows several core framework design principles:
 
----
+**Modularity:** Independent components for quantization, representation, reconstruction, and adapters.
 
-## 8. Testing
+**Configurability:** Adjustable parameters for different weight matrices and workloads.
 
-Run the example:
+**Reproducibility:** Deterministic initialization through configurable seeds.
 
-```bash
-python examples/basic_quantization.py
-```
+**Extensibility:** An architecture that can be expanded with additional model integrations and optimization capabilities.
 
-Run the test suite:
+**Practical Evaluation:** Support for measuring reconstruction quality, storage requirements, and execution overhead.
 
-```bash
-pytest -q
-```
+## Future Development
 
----
+Planned development directions include:
 
-## 9. Design Scope
+- Full neural network model integration.
+- Transformer architecture support.
+- Automated layer-level quantization.
+- Extended model compression workflows.
+- Optimized reconstruction execution.
+- Hardware-aware deployment.
+- Additional adapter architectures.
+- Integration with popular AI development frameworks.
+- Comprehensive model-level benchmarking.
 
-QIQ is a framework for low-bit weight representation and structured residual reconstruction.
+## Technical Scope
 
-Its current implementation provides:
+QIQ currently provides a classical numerical implementation of its quantization and reconstruction pipeline. The framework does not require quantum hardware or execute quantum circuits.
 
-- Matrix-level row-wise symmetric INT4 quantization.
-- Signed INT4 packing and unpacking.
-- Deterministic trigonometric basis generation.
-- Regularized residual coefficient calculation.
-- FP16 storage of scales, coefficients and basis values.
-- Weight reconstruction.
-- An optional PyTorch-based QIA projection module.
+The project name describes its design direction and should not be interpreted as a claim of demonstrated quantum advantage.
 
-The current quantization API accepts a two-dimensional NumPy weight matrix. Automatic integration with complete Hugging Face models, automatic identification of model layers, and end-to-end model conversion are not included in the current implementation.
+The framework's performance and suitability for particular deployment environments should be established through controlled evaluation.
 
-The trigonometric operations, matrix calculations and quantization procedures are classical numerical computations. QIQ does not execute quantum circuits or require quantum hardware. The term "quantum-inspired" describes the framework's design direction and should not be interpreted as evidence of quantum computation or quantum advantage.
+## License
 
-Performance, memory-efficiency and model-quality improvements should be established through reproducible comparisons rather than assumed from the architecture.
+QIQ is distributed under the MIT License.
 
----
+See [LICENSE](LICENSE) for details.
 
-## 10. Future Development
+## Project
 
-Potential areas for extending the framework include:
+**Quantum-Inspired-Quantization-QIQ**
 
-- Integration with transformer architectures.
-- Support for additional quantization formats and granularities.
-- GPU-accelerated quantization and reconstruction.
-- Configurable residual basis and rank selection.
-- Optimized serialization and deployment.
-- Integration with model fine-tuning workflows.
-- Evaluation across larger language models and neural network architectures.
-
----
-
-## 11. License
-
-This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-## 12. Citation
-
-For citation information, see [CITATION.cff](CITATION.cff).
-
----
-
-**Project:** Quantum-Inspired Quantization (QIQ)  
-**Short Name:** QIQ  
-**Version:** 0.1.0  
-**License:** MIT  
-**Repository:** `Quantum-Inspired-Quantization-QIQ`
+**QIQ — A modular framework for compact neural network weight representation and structured reconstruction.**

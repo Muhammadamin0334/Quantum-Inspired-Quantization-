@@ -1,142 +1,133 @@
-# Quantum-Inspired-Quantization-QIQ
-
 # QIQ — Quantum-Inspired Quantization Framework
 
-**A framework for compact low-bit quantization and reconstruction of neural network weights, with a focus on Large Language Models (LLMs).**
+**A Python framework for low-bit neural network weight quantization and structured reconstruction.**
 
-QIQ is designed to reduce the numerical storage requirements of neural network weights through signed INT4 quantization and structured reconstruction.
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-0.1.0-orange)](https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-/releases)
 
-The framework combines compact weight representation with auxiliary correction parameters to recover information lost during low-bit quantization.
+QIQ (Quantum-Inspired Quantization) is a Python framework designed to reduce the storage requirements of neural network weights through signed INT4 quantization and structured reconstruction.
 
-Its intended application includes the quantization of Large Language Models, where reducing the storage requirements of model weights is important for efficient deployment and experimentation.
+The framework combines compact weight representation with auxiliary reconstruction parameters to recover information lost during low-bit quantization.
 
----
+QIQ is intended for developers working with neural networks, deep learning models, and Large Language Models (LLMs) who want to explore compact weight representations.
 
-## Overview
-
-Large Language Models contain millions or billions of parameters. Storing their weights in full-precision formats can require substantial memory.
-
-QIQ addresses this challenge by providing a structured approach to weight quantization.
-
-Instead of storing every weight in its original precision, QIQ:
-
-1. Converts weight matrices into signed INT4 representations.
-2. Packs quantized values into a compact byte representation.
-3. Stores auxiliary parameters for structured reconstruction.
-4. Reconstructs weight matrices using the quantized values and correction information.
-
-This provides a framework for exploring compact representations of neural network and LLM weights.
-
-## Key Features
-
-- **INT4 Weight Quantization:** Converts weight matrices into signed 4-bit integer representations.
-- **Row-Wise Scaling:** Uses individual scaling factors for matrix rows.
-- **Compact Storage:** Packs two signed INT4 values into each byte.
-- **Structured Reconstruction:** Uses auxiliary parameters to compensate for quantization information loss.
-- **Weight Recovery:** Reconstructs approximate weight matrices from their compact representations.
-- **Optional Adapter Extension:** Provides an additive correction component for existing neural network layers.
-- **Python Integration:** Provides a straightforward Python interface for quantization and reconstruction.
-
-## How QIQ Works
-
-QIQ follows a four-stage weight quantization and reconstruction process.
-
-### Stage 1: Weight Quantization
-
-The input weight matrix is converted into signed INT4 values.
-
-Row-wise scaling is applied to map the original floating-point values into the supported integer range.
-
-### Stage 2: Compact Representation
-
-The quantized values are packed into bytes, with two 4-bit values stored in each byte.
-
-This creates a compact representation of the quantized matrix.
-
-### Stage 3: Structured Reconstruction
-
-QIQ calculates auxiliary parameters that capture information lost during the initial quantization.
-
-These parameters are stored alongside the packed INT4 representation.
-
-### Stage 4: Weight Reconstruction
-
-The original approximate weight matrix is reconstructed by combining the dequantized INT4 values with the stored correction information.
-
-The result is an approximation of the original weight matrix.
-
-## Core Components
-
-**1. Weight Quantization**
-
-Converts input weight matrices into signed INT4 representations using row-wise scaling.
-
-**2. Compact Representation**
-
-Packs quantized values into bytes to provide an efficient numerical storage format.
-
-**3. Structured Reconstruction**
-
-Uses a compact set of auxiliary parameters to estimate and compensate for information lost during quantization.
-
-**4. Weight Reconstruction**
-
-Combines the quantized representation with the estimated correction to produce reconstructed weight matrices.
-
-**5. Adapter Extension**
-
-Provides an optional adapter component that applies an additive correction to an existing neural network layer.
+**Repository:** https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-
 
 ---
 
-## Using QIQ to Quantize LLMs
+## 1. Why QIQ?
 
-QIQ is designed with Large Language Model weight quantization as an important application.
+Modern neural networks and Large Language Models can contain millions or billions of parameters.
 
-LLMs contain large weight matrices in their attention and feed-forward layers. These matrices can be processed individually using QIQ.
+Storing all model weights in FP32 or FP16 requires substantial memory.
 
-A practical integration workflow is:
+Traditional low-bit quantization reduces the number of bits used to represent weights, but quantization introduces numerical errors.
 
-1. Load an LLM using a compatible model-loading framework.
-2. Identify a weight matrix from a model layer, such as an attention projection or feed-forward projection.
-3. Extract the layer's weight matrix as a NumPy array.
-4. Pass the matrix to QIQ for quantization.
-5. Store the resulting quantized representation and auxiliary parameters.
-6. Reconstruct the weight matrix when required.
-7. Convert the reconstructed matrix back into the format expected by the model layer.
-8. Evaluate the resulting model to measure its performance.
+QIQ addresses this problem through a combination of:
 
-### Example: Quantizing an LLM Weight Matrix
+- Signed INT4 weight quantization.
+- Row-wise scaling.
+- Compact weight packing.
+- Auxiliary reconstruction parameters.
+- Approximate weight reconstruction.
 
-The following example demonstrates the QIQ workflow using a sample weight matrix. The same interface can be applied to an extracted LLM weight matrix.
+The objective is to provide a compact representation of neural network weights while retaining information that would otherwise be lost during quantization.
+
+## 2. Key Features
+
+| Feature | Description |
+|---|---|
+| INT4 Quantization | Converts weight matrices into signed INT4 values. |
+| Row-Wise Scaling | Applies scaling factors independently to matrix rows. |
+| Weight Packing | Stores two INT4 values in each byte. |
+| Structured Reconstruction | Uses auxiliary parameters to improve weight reconstruction. |
+| Weight Recovery | Reconstructs approximate floating-point weight matrices. |
+| Python API | Provides simple functions for quantization and reconstruction. |
+| PyTorch Compatibility | Allows reconstructed weights to be applied to PyTorch layers. |
+| Optional Adapter | Includes a separate adapter extension. |
+
+## 3. How QIQ Works
+
+QIQ follows a quantization and reconstruction workflow.
+
+### Stage 1 — Weight Quantization
+
+A neural network weight matrix is converted into signed INT4 values.
+
+The current implementation uses row-wise symmetric scaling.
+
+### Stage 2 — Compact Representation
+
+The quantized values are packed into bytes, with two INT4 values stored in each byte.
+
+### Stage 3 — Auxiliary Reconstruction
+
+Additional parameters are calculated and stored to help recover information lost during quantization.
+
+### Stage 4 — Weight Reconstruction
+
+The quantized representation and auxiliary parameters are used to reconstruct an approximate version of the original weight matrix.
+
+The reconstructed matrix can then be evaluated or applied to a compatible neural network layer.
+
+---
+
+## 4. Installation
+
+### Requirements
+
+- Python 3.9 or newer
+- NumPy 1.24 or newer
+- PyTorch 2.0 or newer
+
+### Clone the repository
+
+```bash
+git clone https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-.git
+
+cd Quantum-Inspired-Quantization-
+```
+
+### Install QIQ
+
+```bash
+pip install -e .
+```
+
+To install development dependencies, including pytest:
+
+```bash
+pip install -e ".[dev]"
+```
+
+---
+
+## 5. Quick Start — Quantize Your First Weight Matrix
+
+The simplest way to use QIQ is to provide a two-dimensional NumPy weight matrix.
 
 ```python
 import numpy as np
 
 from qiq import qiq_quantize, qiq_dequantize
 
-# Example weight matrix
-rng = np.random.default_rng(42)
+# Create an example weight matrix
+weights = np.random.randn(128, 256).astype(np.float32)
 
-weights = rng.normal(
-    0,
-    0.02,
-    size=(128, 256)
-).astype(np.float32)
-
-# Quantize the weight matrix
+# Quantize the matrix
 quantized_state = qiq_quantize(
     weights,
     rank=8,
     seed=42
 )
 
-# Reconstruct the weight matrix
+# Reconstruct the weights
 reconstructed_weights = qiq_dequantize(
     quantized_state
 )
 
-# Evaluate reconstruction
+# Evaluate reconstruction quality
 mse = np.mean(
     (weights - reconstructed_weights) ** 2
 )
@@ -152,39 +143,60 @@ print("Reconstruction MSE:", mse)
 print("Relative reconstruction error:", relative_error)
 ```
 
-### Applying QIQ to an Existing LLM Layer
+### What happens when you run this code?
 
-For example, an LLM attention projection may contain a weight matrix that can be extracted and passed to QIQ.
+1. You provide the original floating-point weight matrix.
+2. QIQ converts the matrix into a compact INT4 representation.
+3. QIQ calculates and stores auxiliary reconstruction parameters.
+4. The quantized state is returned.
+5. You pass that state to `qiq_dequantize()`.
+6. QIQ reconstructs the approximate original matrix.
+7. You calculate the reconstruction error.
+
+The result is a reconstructed weight matrix that can be compared with the original.
+
+---
+
+## 6. How to Use QIQ with PyTorch
+
+QIQ can be applied to individual weight matrices extracted from existing PyTorch neural network layers.
+
+This allows developers to use QIQ with their own neural networks without changing the model architecture.
+
+### Example: Quantizing a PyTorch Linear Layer
 
 ```python
-import numpy as np
 import torch
 
 from qiq import qiq_quantize, qiq_dequantize
 
-# Assume model is an already loaded PyTorch LLM.
-layer = model.model.layers[0].self_attn.q_proj
+# Create an example neural network layer
+layer = torch.nn.Linear(
+    512,
+    256,
+    bias=False
+)
 
-# Extract its weight matrix
+# Extract the original weights
 original_weights = (
     layer.weight.detach()
     .cpu()
     .numpy()
 )
 
-# Quantize the matrix
+# Apply QIQ quantization
 quantized_state = qiq_quantize(
     original_weights,
     rank=8,
     seed=42
 )
 
-# Reconstruct the matrix
+# Reconstruct the weights
 reconstructed_weights = qiq_dequantize(
     quantized_state
 )
 
-# Convert back to the original layer's device and dtype
+# Convert reconstructed weights to PyTorch
 new_weights = torch.from_numpy(
     reconstructed_weights
 ).to(
@@ -196,105 +208,180 @@ new_weights = torch.from_numpy(
 with torch.no_grad():
     layer.weight.copy_(new_weights)
 
-print("LLM layer weight reconstruction completed.")
+print("QIQ quantization and reconstruction completed.")
+print("Layer shape:", tuple(layer.weight.shape))
 ```
 
-This example demonstrates how QIQ can be applied to an individual PyTorch linear layer. It is not an automatic whole-model quantization pipeline.
+**Important:** This example replaces the layer's original weights with reconstructed weights. Preserve your original model checkpoint before doing this if you need to restore the original weights.
 
-**Current implementation scope:** QIQ currently accepts individual two-dimensional NumPy weight matrices. Automatic LLM loading, model-wide layer selection, direct Hugging Face integration, and end-to-end quantized inference are not yet included.
+### Applying QIQ to an LLM
 
----
+The same workflow can be used with an individual weight matrix from an LLM.
 
-## Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-
-
-cd Quantum-Inspired-Quantization-
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-## Quick Start
+For example, if a loaded PyTorch model contains an attention projection called `q_proj`:
 
 ```python
-import numpy as np
+layer = model.model.layers[0].self_attn.q_proj
 
-from qiq import qiq_quantize, qiq_dequantize
+original_weights = (
+    layer.weight.detach()
+    .cpu()
+    .numpy()
+)
 
-# Create a sample weight matrix
-weights = np.random.randn(128, 256).astype(np.float32)
-
-# Quantization
-state = qiq_quantize(
-    weights,
+quantized_state = qiq_quantize(
+    original_weights,
     rank=8,
     seed=42
 )
 
-# Reconstruction
-reconstructed = qiq_dequantize(state)
+reconstructed_weights = qiq_dequantize(
+    quantized_state
+)
 
-# Compare original and reconstructed weights
-mse = np.mean((weights - reconstructed) ** 2)
-
-print("Original shape:", weights.shape)
-print("Reconstructed shape:", reconstructed.shape)
-print("MSE:", mse)
+with torch.no_grad():
+    layer.weight.copy_(
+        torch.from_numpy(reconstructed_weights).to(
+            device=layer.weight.device,
+            dtype=layer.weight.dtype
+        )
+    )
 ```
 
-## Configuration
+This demonstrates how to use QIQ with an individual LLM layer.
 
-QIQ exposes configuration parameters through its quantization interface.
+It is not an automatic whole-model quantization process. Developers must select the layers, extract their weights, and apply the reconstructed weights themselves.
 
-| Parameter | Description |
-|---|---|
-| `weights` | Input two-dimensional NumPy weight matrix |
-| `rank` | Number of auxiliary reconstruction features |
-| `seed` | Random seed used for reproducibility |
+---
+
+## 7. Configuration
+
+QIQ currently exposes two configuration parameters.
+
+| Parameter | Description | Default |
+|---|---|---|
+| `weight` | Input two-dimensional NumPy weight matrix | Required |
+| `rank` | Number of auxiliary reconstruction features | 8 |
+| `seed` | Random seed for reproducibility | 42 |
 
 Example:
 
 ```python
-state = qiq_quantize(
+quantized_state = qiq_quantize(
     weights,
     rank=16,
     seed=42
 )
 ```
 
-## Storage Management
+Different rank settings can be evaluated to understand their effect on reconstruction quality and storage requirements.
 
-QIQ stores its quantized representation using:
+A higher rank also increases the amount of auxiliary information stored.
 
-- Packed signed INT4 values.
-- Row-wise scaling factors.
-- Auxiliary reconstruction coefficients.
-- A fixed reconstruction basis.
-- Original matrix shape and associated metadata.
+---
 
-The packed INT4 payload uses two values per byte. Auxiliary parameters are stored separately.
+## 8. Understanding the Quantized Representation
 
-The total storage requirement therefore includes both the packed values and the additional reconstruction information.
+QIQ returns a `QIQQuantizedTensor` object containing the information required for reconstruction.
 
-## Framework Modules
+The representation includes:
 
-| Module | Purpose |
+| Component | Purpose |
 |---|---|
-| `qiq/quantizer.py` | Weight quantization and reconstruction |
-| `qiq/packing.py` | INT4 packing and unpacking |
-| `qiq/qia_adapter.py` | Optional adapter extension |
-| `qiq/__init__.py` | Public framework interface |
-| `examples/basic_quantization.py` | Basic usage example |
-| `tests/test_qiq.py` | Framework tests |
+| `packed_int4` | Packed signed INT4 values |
+| `scales` | Row-wise scaling factors |
+| `coefficients` | Auxiliary reconstruction parameters |
+| `basis` | Reconstruction basis |
+| `original_shape` | Original matrix dimensions |
+| `padded_columns` | Matrix padding information |
+| `rank` | Reconstruction rank |
+| `metadata` | Quantization information |
 
-## Repository Structure
+The total numerical storage must include the packed INT4 data and all auxiliary arrays.
+
+Comparing only the packed INT4 payload against the original FP32 matrix does not represent the complete QIQ storage requirement.
+
+---
+
+## 9. Evaluating QIQ
+
+QIQ can be evaluated using several metrics.
+
+### Reconstruction Quality
+
+- Mean Squared Error (MSE)
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- Relative Reconstruction Error
+- Maximum Absolute Error
+
+### Storage Efficiency
+
+- Original FP32 storage.
+- Packed INT4 storage.
+- Auxiliary parameter storage.
+- Total quantized representation size.
+- Compression ratio.
+- Percentage of storage reduction.
+
+### Model Evaluation
+
+When QIQ is applied to neural network models, additional evaluation can include:
+
+- Model accuracy.
+- Language-model perplexity.
+- Benchmark performance.
+- Output reconstruction error.
+- Generation quality.
+- GPU memory consumption.
+- Inference latency.
+
+Performance improvements should be established through controlled comparisons against appropriate baselines.
+
+---
+
+## 10. Example Evaluation
+
+An initial QIQ demonstration was conducted using a PyTorch linear layer with a weight matrix of dimensions 256 × 512.
+
+The experiment used rank 8.
+
+| Metric | Observed Result |
+|---|---:|
+| Original parameters | 131,072 |
+| Original FP32 storage | 524,288 bytes |
+| QIQ representation | 78,336 bytes |
+| Compression ratio | 6.69× |
+| Storage reduction | 85.06% |
+| Weight reconstruction MSE | 0.000003247120 |
+| Relative weight error | 7.059044% |
+| Layer output relative error | 6.973529% |
+
+These figures describe one illustrative experiment using a randomly initialized weight matrix. They are not guaranteed results for other matrices or models.
+
+The experiment evaluates reconstructed FP32 weights. It does not establish native INT4 inference speed or end-to-end model performance.
+
+---
+
+## 11. Running Examples and Tests
+
+### Run the basic quantization example
+
+```bash
+PYTHONPATH=. python examples/basic_quantization.py
+```
+
+### Run the test suite
+
+```bash
+pytest -q
+```
+
+The test suite covers the currently implemented quantization and packing functionality.
+
+---
+
+## 12. Repository Structure
 
 ```text
 Quantum-Inspired-Quantization-/
@@ -315,82 +402,82 @@ Quantum-Inspired-Quantization-/
 │   └── architecture.md
 │
 ├── requirements.txt
+├── pyproject.toml
 ├── LICENSE
 ├── CITATION.cff
 └── README.md
 ```
 
-## Running QIQ
+### Core Modules
 
-Run the basic example:
+| Module | Purpose |
+|---|---|
+| `qiq/quantizer.py` | Quantization and weight reconstruction |
+| `qiq/packing.py` | Signed INT4 packing and unpacking |
+| `qiq/qia_adapter.py` | Optional adapter extension |
+| `qiq/__init__.py` | Public package interface |
+| `examples/basic_quantization.py` | Basic usage example |
+| `tests/test_qiq.py` | Automated tests |
 
-```bash
-PYTHONPATH=. python examples/basic_quantization.py
-```
+---
 
-Run the test suite:
+## 13. Current Implementation Scope
 
-```bash
-PYTHONPATH=. pytest -q
-```
+The current QIQ release provides:
 
-## Performance Evaluation
+- Matrix-level signed INT4 quantization.
+- Row-wise scaling.
+- Packed INT4 representation.
+- Auxiliary reconstruction parameters.
+- Approximate weight reconstruction.
+- A NumPy-based public quantization interface.
+- An optional adapter extension.
 
-QIQ can be evaluated using several metrics:
+The current implementation operates on individual two-dimensional weight matrices.
 
-- **Mean Squared Error (MSE):** Measures the difference between original and reconstructed weights.
-- **Relative Reconstruction Error:** Measures reconstruction error relative to the original matrix.
-- **Storage Size:** Measures the total storage required by the quantized representation and auxiliary parameters.
-- **Model Accuracy:** Evaluates the effect of reconstructed weights on the original model's task performance.
-- **Inference Performance:** Measures execution speed and memory requirements after integration into an inference pipeline.
+The following capabilities are not currently provided as automatic framework features:
 
-For LLM evaluation, useful tests include language-model perplexity, benchmark accuracy, generation quality, GPU memory usage, and inference latency.
+- Automatic full-model quantization.
+- Automatic Hugging Face model integration.
+- Automatic layer selection.
+- A dedicated native INT4 inference engine.
+- Optimized GPU quantization and inference kernels.
+- Automatic deployment pipelines.
 
-Actual performance should be measured against appropriate baselines before making claims about improvements.
+These are possible areas for future development.
 
-## Design Principles
+---
 
-QIQ is built around the following principles:
-
-- Compact numerical representation.
-- Low-bit weight quantization.
-- Structured reconstruction.
-- Modular architecture.
-- Reproducible quantization.
-- Extensibility for neural network and LLM applications.
-
-## Future Development
+## 14. Future Development
 
 Potential development directions include:
 
-- Automated LLM weight extraction and quantization.
-- Integration with Hugging Face Transformers.
+- Automated model weight extraction.
 - Model-wide quantization workflows.
-- Optimized quantized inference.
-- GPU-accelerated operations.
+- Hugging Face Transformers integration.
 - Additional low-bit numerical formats.
-- Evaluation across different LLM architectures.
+- Optimized inference operations.
+- GPU acceleration.
+- Evaluation across different neural network architectures.
+- Improved quantization and reconstruction workflows.
 
-These are potential extensions and should not be interpreted as features already implemented.
+---
 
-## Technical Scope
+## 15. License
 
-The current QIQ release provides matrix-level quantization and reconstruction through a NumPy-based interface.
+QIQ is distributed under the MIT License.
 
-It provides the foundation for applying its quantization process to individual neural network and LLM weight matrices.
+See [LICENSE](LICENSE) for details.
 
-It does not currently provide a complete model conversion system or a dedicated INT4 inference engine.
+---
 
-## License
-
-QIQ is released under the MIT License.
-
-See the `LICENSE` file for details.
-
-## Project
+## 16. Project
 
 **QIQ — Quantum-Inspired Quantization Framework**
 
-A framework focused on compact neural network weight representation, structured reconstruction, and LLM quantization.
+A Python framework focused on compact neural network weight representation, low-bit quantization, structured reconstruction, and applications in Large Language Models.
 
-**GitHub Repository:** https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-
+**Author:** Aamir Khan
+
+**GitHub:** https://github.com/Muhammadamin0334/Quantum-Inspired-Quantization-
+

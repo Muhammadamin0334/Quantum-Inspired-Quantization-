@@ -26,7 +26,7 @@ The final reconstructed weight matrix combines the compact INT4 representation w
 - **Fixed Trigonometric Basis:** Uses deterministic cosine features to represent residual information.
 - **Residual Coefficients:** Represents the residual through a compact coefficient matrix.
 - **FP16 Representation:** Stores scales, residual coefficients and basis values in half precision.
-- **Optional QIA Projection:** Provides an additive feature-based adapter layer for neural network projections.
+- **QIA Projection:** Provides an additive feature-based adapter layer for neural network projections.
 
 ---
 

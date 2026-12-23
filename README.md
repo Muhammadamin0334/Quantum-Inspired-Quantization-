@@ -1,6 +1,6 @@
 # QIQ — Quantum-Inspired Quantization
 
-**A quantization framework for low-bit weight representation and structured residual reconstruction.**
+**A quantization framework for low-bit weight representation and structred residual reconstruction.**
 
 QIQ (Quantum-Inspired Quantization) is a framework designed to combine compact signed INT4 weight representation with trigonometric residual reconstruction. It aims to preserve information lost during low-bit quantization by representing the quantization residual through a deterministic, fixed feature basis.
 
